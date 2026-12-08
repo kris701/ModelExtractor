@@ -17,10 +17,10 @@ namespace ModelExtractor
 			var parser = new Parser(with => with.HelpWriter = null);
 			var parserResult = parser.ParseArguments<Options>(args);
 			parserResult.WithNotParsed(errs => DisplayHelp(parserResult, errs));
-			parserResult.WithParsedAsync(Run);
+			parserResult.WithParsed(Run);
 		}
 
-		public static async Task Run(Options opts)
+		public static void Run(Options opts)
 		{
 			if (!Path.IsPathRooted(opts.OutPath))
 				opts.OutPath = Path.Join(Directory.GetCurrentDirectory(), opts.OutPath);
@@ -53,7 +53,7 @@ namespace ModelExtractor
 				foreach (var file in newFiles)
 				{
 					var path = Path.Combine(opts.OutPath, $"{file.Name}.{producer.Extension}");
-					await File.WriteAllTextAsync(path, file.Content);
+					File.WriteAllText(path, file.Content);
 				}
 			}
 			ConsoleHelpers.WriteLineColor("Done!", ConsoleColor.Green);
