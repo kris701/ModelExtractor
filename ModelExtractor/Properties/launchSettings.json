@@ -2,7 +2,7 @@
   "profiles": {
     "ModelExtractor": {
       "commandName": "Project",
-      "commandLineArgs": "-w \"C:\\Users\\Kristian\\OneDrive\\Company Work\\Helvion\\Git\\Helvion.CargoBI\" -t \"**\\Helvion.CargoBI.API.Modules.COR\\Models\\Shared\\Authentication\\*.cs\" -n \"TestNamespace\" -p CSharpProducer"
+      "commandLineArgs": "-w \"C:\\Users\\Kristian\\OneDrive\\Company Work\\Helvion\\Git\\Helvion.CargoBI\" -t \"**\\Helvion.CargoBI.API.Modules.COR\\Models\\Shared\\Authentication\\*.cs\" -p CSharpProducer"
     }
   }
 }

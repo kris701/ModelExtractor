@@ -21,6 +21,6 @@ namespace ModelExtractor.Producers
 		/// </summary>
 		/// <param name="items"></param>
 		/// <returns></returns>
-		public List<ResultFile> Produce(List<ParsedBranch> items);
+		public List<ResultFile> Produce(List<IParsedItem> items);
 	}
 }

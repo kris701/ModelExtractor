@@ -23,7 +23,7 @@ namespace ModelExtractor.Producers
 		/// </summary>
 		/// <param name="items"></param>
 		/// <returns></returns>
-		public List<ResultFile> Produce(List<ParsedBranch> items)
+		public List<ResultFile> Produce(List<IParsedItem> items)
 		{
 			var results = new List<ResultFile>();
 
@@ -31,7 +31,17 @@ namespace ModelExtractor.Producers
 			{
 				var sb = new StringBuilder();
 				sb.AppendLine("// This document is auto generated!");
-				sb.AppendLine(GenerateBlock(item, 0));
+				switch (item)
+				{
+					case ParsedClass p:
+						sb.AppendLine(GenerateBlock(p, 0));
+						break;
+					case ParsedEnum p:
+						sb.AppendLine(GenerateBlock(p, 0));
+						break;
+					default:
+						throw new Exception("Invalid parse object to produce!");
+				}
 
 				results.Add(new ResultFile(item.Name, sb.ToString()));
 			}
@@ -39,7 +49,7 @@ namespace ModelExtractor.Producers
 			return results;
 		}
 
-		private string GenerateBlock(ParsedBranch item, int indent = 0)
+		private string GenerateBlock(ParsedClass item, int indent = 0)
 		{
 			var sb = new StringBuilder();
 
@@ -47,11 +57,23 @@ namespace ModelExtractor.Producers
 			sb.AppendLine($"{new string('\t', indent)}{{");
 			foreach (var child in item.Items)
 			{
-				if (child is ParsedBranch branch)
+				if (child is ParsedClass branch)
 					sb.AppendLine($"{GenerateBlock(branch, indent + 1)}");
-				else if (child is ParsedLeaf leaf)
+				else if (child is ParsedProperty leaf)
 					sb.AppendLine($"{new string('\t', indent + 1)}public {leaf.Type} {leaf.Name} {{ get; set; }}");
 			}
+			sb.AppendLine($"{new string('\t', indent)}}}");
+
+			return sb.ToString();
+		}
+
+		private string GenerateBlock(ParsedEnum item, int indent = 0)
+		{
+			var sb = new StringBuilder();
+
+			sb.AppendLine($"{new string('\t', indent)}public enum {item.Name}");
+			foreach(var value in item.Values)
+				sb.AppendLine($"{new string('\t', indent + 1)}{value},");
 			sb.AppendLine($"{new string('\t', indent)}}}");
 
 			return sb.ToString();

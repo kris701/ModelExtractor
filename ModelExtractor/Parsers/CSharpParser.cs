@@ -10,24 +10,21 @@ namespace ModelExtractor.Parsers
 	{
 		private static readonly Regex _propertyRegex = new Regex("public (.*?) (.*?) {", RegexOptions.Compiled);
 		private static readonly Regex _className = new Regex("class (.*)", RegexOptions.Compiled);
+		private static readonly Regex _enumRegex = new Regex("enum (.*)", RegexOptions.Compiled);
 
 		/// <summary>
 		/// Given a file, read it and parse it into <seealso cref="IParsedItem"/> nodes
 		/// </summary>
 		/// <param name="file"></param>
 		/// <returns></returns>
-		public List<ParsedBranch> ParseFile(string file)
+		public List<IParsedItem> ParseFile(string file)
 		{
 			var lines = File.ReadAllLines(file);
 			var parsed = ParseLines(lines);
-			var asCorrect = new List<ParsedBranch>();
-			foreach (var item in parsed)
-				if (item is ParsedBranch branch)
-					asCorrect.Add(branch);
-			return asCorrect;
+			return parsed;
 		}
 
-		private List<string[]> CaptureClasses(string[] lines, HashSet<int> capturedArea)
+		private List<string[]> CaptureBracedObjects(string[] lines, HashSet<int> capturedArea)
 		{
 			var captures = new List<string[]>();
 
@@ -36,7 +33,7 @@ namespace ModelExtractor.Parsers
 			var indent = 0;
 			for (int i = 0; i < lines.Length; i++)
 			{
-				if (!isCapturing && lines[i].Contains("class"))
+				if (!isCapturing && (lines[i].Contains("class") || lines[i].Contains("enum")))
 				{
 					fromLine = i;
 					isCapturing = true;
@@ -62,28 +59,44 @@ namespace ModelExtractor.Parsers
 			var result = new List<IParsedItem>();
 			var capturedArea = new HashSet<int>();
 
-			var staticClasses = CaptureClasses(lines, capturedArea);
-			foreach (var staticClass in staticClasses)
+			var bracedObjects = CaptureBracedObjects(lines, capturedArea);
+			foreach (var bracedObject in bracedObjects)
 			{
-				var match = _className.Match(staticClass[0]);
-				if (match.Success && match.Groups.Count > 1)
-					result.AddRange(new ParsedBranch(match.Groups[1].Value.Trim(), ParseLines(staticClass[1..])));
+				var classMatch = _className.Match(bracedObject[0]);
+				if (classMatch.Success && classMatch.Groups.Count > 1)
+					result.AddRange(new ParsedClass(classMatch.Groups[1].Value.Trim(), ParseLines(bracedObject[1..])));
+				else
+				{
+					var enumMatch = _enumRegex.Match(bracedObject[0]);
+					if (enumMatch.Success && enumMatch.Groups.Count > 1)
+						result.Add(new ParsedEnum(enumMatch.Groups[1].Value.Trim(), ExtractEnumValues(bracedObject[1..])));
+				}
 			}
 
 			for (int i = 0; i < lines.Length; i++)
 			{
 				if (capturedArea.Contains(i))
 					continue;
-				var match = _propertyRegex.Match(lines[i]);
-				if (match.Success && match.Groups.Count > 2)
+				var propertyMatch = _propertyRegex.Match(lines[i]);
+				if (propertyMatch.Success && propertyMatch.Groups.Count > 2)
 				{
-					result.Add(new ParsedLeaf(
-						match.Groups[1].Value.Trim(),
-						match.Groups[2].Value.Trim()));
+					result.Add(new ParsedProperty(
+						propertyMatch.Groups[1].Value.Trim(),
+						propertyMatch.Groups[2].Value.Trim()));
 				}
 			}
 
 			return result;
+		}
+
+		private List<string> ExtractEnumValues(string[] bracedObject)
+		{
+			var str = string.Join(' ', bracedObject[1..]);
+			str = str.Replace("{", "");
+			str = str.Replace("}", "");
+			var split = str.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+			return split.ToList();
 		}
 	}
 }

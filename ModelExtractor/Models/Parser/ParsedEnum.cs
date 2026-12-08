@@ -1,39 +1,40 @@
 ﻿namespace ModelExtractor.Models.Parser
 {
 	/// <summary>
-	/// A parsed leaf, representing a value
+	/// A parsed enum
 	/// </summary>
-	public class ParsedLeaf : IParsedItem
+	public class ParsedEnum : IParsedItem
 	{
-		/// <summary>
-		/// The declared C# type of the leaf
-		/// </summary>
-		public string Type { get; set; }
 		/// <summary>
 		/// Name of the node
 		/// </summary>
 		public string Name { get; set; }
+		/// <summary>
+		/// Items under this branch
+		/// </summary>
+		public List<string> Values { get; set; }
 
 		/// <summary>
 		/// Main constructor
 		/// </summary>
-		/// <param name="type"></param>
 		/// <param name="name"></param>
-		/// <param name="value"></param>
-		public ParsedLeaf(string type, string name)
+		/// <param name="values"></param>
+		public ParsedEnum(string name, List<string> values)
 		{
-			Type = type;
 			Name = name;
+			Values = values;
 		}
 
 		/// <summary>
 		/// Copy constructor
 		/// </summary>
 		/// <param name="other"></param>
-		public ParsedLeaf(ParsedLeaf other)
+		public ParsedEnum(ParsedEnum other)
 		{
-			Type = other.Type;
 			Name = other.Name;
+			Values = new List<string>();
+			foreach (var item in other.Values)
+				Values.Add(item);
 		}
 
 		/// <summary>
@@ -42,13 +43,13 @@
 		/// <returns></returns>
 		public override string? ToString()
 		{
-			return $"{Type} {Name}";
+			return $"enum {Name} [{Values.Count} values]";
 		}
 
 		/// <summary>
 		/// Clone this item
 		/// </summary>
 		/// <returns></returns>
-		public IParsedItem Clone() => new ParsedLeaf(this);
+		public IParsedItem Clone() => new ParsedEnum(this);
 	}
 }

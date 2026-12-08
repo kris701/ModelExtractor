@@ -1,9 +1,9 @@
 ﻿namespace ModelExtractor.Models.Parser
 {
 	/// <summary>
-	/// A parsed branch containing multiple subitems
+	/// A parsed class containing multiple subitems
 	/// </summary>
-	public class ParsedBranch : IParsedItem
+	public class ParsedClass : IParsedItem
 	{
 		/// <summary>
 		/// Name of the node
@@ -19,7 +19,7 @@
 		/// </summary>
 		/// <param name="name"></param>
 		/// <param name="items"></param>
-		public ParsedBranch(string name, List<IParsedItem> items)
+		public ParsedClass(string name, List<IParsedItem> items)
 		{
 			Name = name;
 			Items = items;
@@ -29,7 +29,7 @@
 		/// Copy constructor
 		/// </summary>
 		/// <param name="other"></param>
-		public ParsedBranch(ParsedBranch other)
+		public ParsedClass(ParsedClass other)
 		{
 			Name = other.Name;
 			Items = new List<IParsedItem>();
@@ -43,13 +43,13 @@
 		/// <returns></returns>
 		public override string? ToString()
 		{
-			return $"{Name} [{Items.Count} nodes]";
+			return $"class {Name} [{Items.Count} nodes]";
 		}
 
 		/// <summary>
 		/// Clone this item
 		/// </summary>
 		/// <returns></returns>
-		public IParsedItem Clone() => new ParsedBranch(this);
+		public IParsedItem Clone() => new ParsedClass(this);
 	}
 }

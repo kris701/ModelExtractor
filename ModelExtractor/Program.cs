@@ -37,7 +37,7 @@ namespace ModelExtractor
 
 			ConsoleHelpers.WriteColor("Parsing files...", ConsoleColor.Blue);
 			var parser = new CSharpParser();
-			var nodes = new List<ParsedBranch>();
+			var nodes = new List<IParsedItem>();
 			foreach (var file in files)
 				nodes.AddRange(parser.ParseFile(file));
 			ConsoleHelpers.WriteLineColor("Done!", ConsoleColor.Green);
