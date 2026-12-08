@@ -57,10 +57,20 @@ namespace ModelExtractor.Producers
 			sb.AppendLine($"{new string('\t', indent)}{{");
 			foreach (var child in item.Items)
 			{
-				if (child is ParsedClass branch)
-					sb.AppendLine($"{GenerateBlock(branch, indent + 1)}");
-				else if (child is ParsedProperty leaf)
-					sb.AppendLine($"{new string('\t', indent + 1)}public {leaf.Type} {leaf.Name} {{ get; set; }}");
+				switch (child)
+				{
+					case ParsedClass p:
+						sb.AppendLine($"{GenerateBlock(p, indent + 1)}");
+						break;
+					case ParsedEnum p:
+						sb.AppendLine($"{GenerateBlock(p, indent + 1)}");
+						break;
+					case ParsedProperty p:
+						sb.AppendLine($"{new string('\t', indent + 1)}public {p.Type} {p.Name} {{ get; set; }}");
+						break;
+					default:
+						throw new Exception("Invalid parse object to produce!");
+				}
 			}
 			sb.AppendLine($"{new string('\t', indent)}}}");
 
