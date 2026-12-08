@@ -20,12 +20,12 @@ namespace ModelExtractor.Models
 
 		/// Working directory
 		/// </summary>
-		[Option('w', "workingDir", Required = false, HelpText = "Working directory", Default = ".")]
-		public string WorkingDirectory { get; set; } = ".";
+		[Option('w', "workingDir", Required = false, HelpText = "Working directory", Default = "")]
+		public string WorkingDirectory { get; set; } = "";
 		/// <summary>
 		/// Output path
 		/// </summary>
-		[Option('o', "output", Required = false, HelpText = "Path to output resulting files to.", Default = ".")]
-		public string OutPath { get; set; } = ".";
+		[Option('o', "output", Required = false, HelpText = "Path to output resulting files to.", Default = "")]
+		public string OutPath { get; set; } = "";
 	}
 }

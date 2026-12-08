@@ -64,12 +64,12 @@ namespace ModelExtractor.Parsers
 			{
 				var classMatch = _className.Match(bracedObject[0]);
 				if (classMatch.Success && classMatch.Groups.Count > 1)
-					result.AddRange(new ParsedClass(classMatch.Groups[1].Value.Trim(), ParseLines(bracedObject[1..])));
+					result.AddRange(new ParsedClass(TrimClassName(classMatch.Groups[1].Value.Trim()), ParseLines(bracedObject[1..])));
 				else
 				{
 					var enumMatch = _enumRegex.Match(bracedObject[0]);
 					if (enumMatch.Success && enumMatch.Groups.Count > 1)
-						result.Add(new ParsedEnum(enumMatch.Groups[1].Value.Trim(), ExtractEnumValues(bracedObject[1..])));
+						result.Add(new ParsedEnum(TrimClassName(enumMatch.Groups[1].Value.Trim()), ExtractEnumValues(bracedObject[1..])));
 				}
 			}
 
@@ -87,6 +87,13 @@ namespace ModelExtractor.Parsers
 			}
 
 			return result;
+		}
+
+		private string TrimClassName(string str)
+		{
+			if (str.Contains(':'))
+				return str.Substring(0, str.IndexOf(':')).Trim();
+			return str.Trim();
 		}
 
 		private List<string> ExtractEnumValues(string[] bracedObject)

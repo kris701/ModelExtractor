@@ -17,12 +17,13 @@ namespace ModelExtractor
 			var parser = new Parser(with => with.HelpWriter = null);
 			var parserResult = parser.ParseArguments<Options>(args);
 			parserResult.WithNotParsed(errs => DisplayHelp(parserResult, errs));
-			parserResult.WithParsed(Run);
+			parserResult.WithParsedAsync(Run);
 		}
 
-		public static void Run(Options opts)
+		public static async Task Run(Options opts)
 		{
-			opts.OutPath = DirectoryHelper.RootPath(opts.OutPath);
+			if (!Path.IsPathRooted(opts.OutPath))
+				opts.OutPath = Path.Join(Directory.GetCurrentDirectory(), opts.OutPath);
 
 			ConsoleHelpers.WriteColor("Finding cs files...", ConsoleColor.Blue);
 			Matcher matcher = new();
@@ -50,8 +51,12 @@ namespace ModelExtractor
 				var producer = ProducerBuilder.GetProducer(producerName);
 				var newFiles = producer.Produce(nodes);
 				foreach (var file in newFiles)
-					File.WriteAllText(Path.Combine(opts.OutPath, $"{file.Name}.{producer.Extension}"), file.Content);
+				{
+					var path = Path.Combine(opts.OutPath, $"{file.Name}.{producer.Extension}");
+					await File.WriteAllTextAsync(path, file.Content);
+				}
 			}
+			ConsoleHelpers.WriteLineColor("Done!", ConsoleColor.Green);
 		}
 
 		private static void HandleParseError(IEnumerable<Error> errs)

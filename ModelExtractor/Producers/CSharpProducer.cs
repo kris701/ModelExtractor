@@ -82,7 +82,7 @@ namespace ModelExtractor.Producers
 			var sb = new StringBuilder();
 
 			sb.AppendLine($"{new string('\t', indent)}public enum {item.Name}");
-			foreach(var value in item.Values)
+			foreach (var value in item.Values)
 				sb.AppendLine($"{new string('\t', indent + 1)}{value},");
 			sb.AppendLine($"{new string('\t', indent)}}}");
 
